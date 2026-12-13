@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 @RestController
 class PlayerRestHandler(
@@ -108,9 +109,10 @@ class PlayerRestHandler(
                         .setToken(it.token)
                         .setChannelId(it.channelId!!.toLong())
                         .build()
-                ).exceptionally {
+                ).toCompletableFuture().orTimeout(VOICE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS).exceptionally {
+                    context.koe.destroyConnection(guildId)
                     throw ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to voice server")
-                }.toCompletableFuture().join()
+                }.join()
                 player.provideTo(conn)
             }
         }

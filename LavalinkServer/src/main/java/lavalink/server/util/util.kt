@@ -31,6 +31,9 @@ import lavalink.server.player.LavalinkPlayer
 import org.springframework.http.HttpStatus
 import org.springframework.web.server.ResponseStatusException
 
+/** How long to wait for a voice connection to be established before giving up. */
+const val VOICE_CONNECT_TIMEOUT_MS = 10_000L
+
 fun AudioTrack.toTrack(audioPlayerManager: AudioPlayerManager): Track {
     return this.toTrack(encodeTrack(audioPlayerManager, this))
 }
