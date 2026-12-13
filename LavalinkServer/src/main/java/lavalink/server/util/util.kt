@@ -61,7 +61,7 @@ fun AudioPlaylist.toPlaylistInfo(): PlaylistInfo {
 }
 
 fun LavalinkPlayer.toPlayer(context: SocketContext): Player {
-    val connection = context.getMediaConnection(this).gatewayConnection
+    val connection = context.koe.getConnection(guildId)?.gatewayConnection
     val voiceServerInfo = context.koe.getConnection(guildId)?.voiceServerInfo
 
     return Player(

@@ -66,7 +66,7 @@ class SocketServer(
         fun sendPlayerUpdate(socketContext: SocketContext, player: LavalinkPlayer) {
             if (socketContext.sessionPaused) return
 
-            val connection = socketContext.getMediaConnection(player).gatewayConnection
+            val connection = socketContext.koe.getConnection(player.guildId)?.gatewayConnection
             socketContext.sendMessage(
                 Message.PlayerUpdateEvent(
                     PlayerState(
