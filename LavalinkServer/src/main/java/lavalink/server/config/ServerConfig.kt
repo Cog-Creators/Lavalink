@@ -48,4 +48,5 @@ class ServerConfig {
     var youtubeConfig: YoutubeConfig? = null
     var httpConfig: HttpConfig? = null
     var filters: Map<String, Boolean> = mapOf()
+    var koe: KoeConfig = KoeConfig()
 }
