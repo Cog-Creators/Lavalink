@@ -55,7 +55,7 @@ class SocketServer(
 
     // sessionID <-> Session
     val contextMap = ConcurrentHashMap<String, SocketContext>()
-    private val resumableSessions = mutableMapOf<String, SocketContext>()
+    private val resumableSessions = ConcurrentHashMap<String, SocketContext>()
     private val koe = Koe.koe(koeOptions)
     private val statsCollector = StatsCollector(this)
     private val charPool = ('a'..'z') + ('0'..'9')
@@ -156,8 +156,9 @@ class SocketServer(
                 removed.shutdown()
             }
 
-            resumableSessions[context.resumeKey!!] = context
+            // pause before publishing, so a fast resume can't be overridden by a late pause()
             context.pause()
+            resumableSessions[context.resumeKey!!] = context
             log.info(
                 "Connection closed from ${session.remoteAddress} with status $status -- " +
                         "Session can be resumed within the next ${context.resumeTimeout} seconds with key ${context.resumeKey}",
@@ -186,8 +187,10 @@ class SocketServer(
     }
 
     internal fun onSessionResumeTimeout(context: SocketContext) {
-        resumableSessions.remove(context.resumeKey)
-        context.shutdown()
+        // only shut down if the session wasn't resumed in the meantime
+        if (resumableSessions.values.remove(context)) {
+            context.shutdown()
+        }
     }
 
     internal fun canResume(key: String) = resumableSessions[key]?.stopResumeTimeout() ?: false
