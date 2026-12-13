@@ -173,7 +173,8 @@ class SocketServer(
     override fun handleTextMessage(session: WebSocketSession, message: TextMessage) {
         val json = JSONObject(message.payload)
 
-        log.info(message.payload)
+        // payloads can contain voice tokens
+        log.debug(message.payload)
 
         if (!session.isOpen) {
             log.error("Ignoring closing websocket: ${session.remoteAddress!!}")
