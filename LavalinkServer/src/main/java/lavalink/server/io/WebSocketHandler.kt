@@ -11,10 +11,12 @@ import lavalink.server.player.TrackEndMarkerHandler
 import lavalink.server.player.filters.Band
 import lavalink.server.player.filters.EqualizerConfig
 import lavalink.server.player.filters.FilterChain
+import lavalink.server.util.VOICE_CONNECT_TIMEOUT_MS
 import moe.kyokobot.koe.VoiceServerInfo
 import org.json.JSONObject
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import java.util.concurrent.TimeUnit
 
 class WebSocketHandler(
     private val context: SocketContext,
@@ -75,14 +77,21 @@ class WebSocketHandler(
 
         val player = context.getPlayer(guildId)
         val conn = context.getMediaConnection(player)
-        conn.connect(
-            VoiceServerInfo.builder()
-                .setSessionId(sessionId)
-                .setEndpoint(endpoint)
-                .setToken(token)
-                .setChannelId(channelId)
-                .build()
-        ).toCompletableFuture().join()
+        try {
+            conn.connect(
+                VoiceServerInfo.builder()
+                    .setSessionId(sessionId)
+                    .setEndpoint(endpoint)
+                    .setToken(token)
+                    .setChannelId(channelId)
+                    .build()
+            ).toCompletableFuture().orTimeout(VOICE_CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS).join()
+        } catch (e: Exception) {
+            // don't let a failed voice connection close the whole websocket session
+            context.koe.destroyConnection(guildId)
+            log.error("Failed to connect to voice server for guild $guildId", e)
+            return
+        }
         player.provideTo(conn)
     }
 

@@ -71,7 +71,15 @@ class PluginManager(config: PluginsConfig) {
 
             val url = declaration.run { "$repository${group.replace(".", "/")}/$name/$version/$name-$version.jar" }
             val file = File(directory, declaration.run { "$name-$version.jar" })
-            downloadJar(file, url)
+            try {
+                downloadJar(file, url)
+            } catch (e: Exception) {
+                // don't leave a partial jar behind, it would be loaded on the next start
+                if (file.exists() && !file.delete()) {
+                    log.warn("Could not delete failed plugin download: ${file.path}")
+                }
+                log.warn("Failed to download plugin '${declaration.name}' from $url", e)
+            }
         }
     }
 
