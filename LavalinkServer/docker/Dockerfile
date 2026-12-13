@@ -10,6 +10,8 @@ RUN chown -R lavalink:lavalink /opt/Lavalink
 
 USER lavalink
 
+RUN mkdir -p plugins
+
 COPY LavalinkServer/build/libs/Lavalink.jar Lavalink.jar
 
 ENTRYPOINT ["java", "-Djdk.tls.client.protocols=TLSv1.1,TLSv1.2", "-Xmx4G", "-jar", "Lavalink.jar"]
